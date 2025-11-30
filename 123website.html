@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Online Course Management System</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #f9fafb;
+      color: #333;
+    }
+    header {
+      background: #1f2937;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+    nav {
+      display: flex;
+      justify-content: center;
+      background: #374151;
+    }
+    nav button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      background: #374151;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    nav button.active, nav button:hover {
+      background: #10b981;
+    }
+    .container {
+      padding: 20px;
+      max-width: 1100px;
+      margin: auto;
+    }
+    .section {
+      display: none;
+      margin-top: 20px;
+    }
+    .section.active {
+      display: block;
+    }
+    h2 {
+      color: #111827;
+      margin-top: 0;
+    }
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .btn-small {
+      margin-top: 8px;
+      padding: 8px 12px;
+      background: #10b981;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn-small:hover {
+      background: #059669;
+    }
+    pre {
+      background: #f3f4f6;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 14px;
+      overflow-x: auto;
+    }
+    .course-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 15px;
+    }
+    .course-card {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 15px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      text-align: center;
+    }
+    .course-card img {
+      width: 80px;
+      height: 80px;
+      object-fit: contain;
+      margin-bottom: 10px;
+    }
+    .course-contents {
+      margin-top: 10px;
+      padding: 10px;
+      text-align: left;
+      font-size: 14px;
+      background: #f3f4f6;
+      border-radius: 6px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Online Course Management System</h1>
+    <p>Educators create & manage courses. Students enroll, learn, and submit assignments.</p>
+  </header>
+
+  <nav>
+    <button class="tab active" onclick="showTab('dashboard')">Course Dashboard</button>
+    <button class="tab" onclick="showTab('admin')">Educator Panel</button>
+    <button class="tab" onclick="showTab('student')">Student Panel</button>
+  </nav>
+
+  <div class="container">
+
+    <!-- Course Dashboard -->
+    <div id="dashboard" class="section active">
+      <h2>Available Courses</h2>
+      <div class="course-list" id="courseList"></div>
+    </div>
+
+    <!-- Educator Panel -->
+    <div id="admin" class="section">
+      <!-- Login Form -->
+      <div id="educatorLogin" class="card">
+        <h2>Educator Login</h2>
+        <input type="text" id="educatorUser" placeholder="Username">
+        <input type="password" id="educatorPass" placeholder="Password">
+        <button class="btn-small" onclick="educatorLogin()">Login</button>
+        <pre id="loginResult"></pre>
+      </div>
+
+      <!-- Educator Dashboard -->
+      <div id="educatorDashboard" style="display:none;">
+        <div class="card" id="educatorIntro">
+          <h2>👩‍🏫 Welcome, Educator!</h2>
+          <p>
+            You now have access to manage your online courses and student activities.  
+            Here’s what you can do:
+          </p>
+          <ul style="line-height:1.6;">
+            <li>📘 <strong>Create and publish courses</strong> for students to enroll.</li>
+            <li>📈 <strong>Track student progress</strong> for any course.</li>
+            <li>🧾 <strong>View submitted assignments</strong> from learners.</li>
+            <li>📢 <strong>Send announcements</strong> and updates to all students.</li>
+            <li>💬 <strong>Read student questions/messages</strong> about courses.</li>
+          </ul>
+          <p style="color:#374151;font-size:14px;">
+            Use the tools below to start managing your courses effectively.
+          </p>
+        </div>
+
+        <div class="card">
+          <h2>Create New Course</h2>
+          <input type="text" id="courseTitle" placeholder="Course Title">
+          <textarea id="courseContent" placeholder="Course Content (comma-separated topics)"></textarea>
+          <button class="btn-small" onclick="createCourse()">Create Course</button>
+          <pre id="createCourseResult"></pre>
+        </div>
+
+        <!-- Create Assignment -->
+        <div class="card">
+          <h2>Create Assignment</h2>
+          <input type="number" id="assignCourseId" placeholder="Course ID">
+          <input type="text" id="assignTitle" placeholder="Assignment Title">
+          <textarea id="assignDesc" placeholder="Assignment Description / Question"></textarea>
+          <button class="btn-small" onclick="createAssignment()">Create Assignment</button>
+          <pre id="createAssignmentResult"></pre>
+        </div>
+
+        <!-- Create Quiz (Educator) -->
+        <div class="card">
+          <h2>Create Quiz</h2>
+          <input type="number" id="quizCourseId" placeholder="Course ID">
+          <input type="text" id="quizTitle" placeholder="Quiz Title (e.g., Unit 1 Quiz)">
+          <textarea id="quizQuestion" placeholder="Question"></textarea>
+          <input type="text" id="quizOptA" placeholder="Option A">
+          <input type="text" id="quizOptB" placeholder="Option B">
+          <input type="text" id="quizOptC" placeholder="Option C">
+          <input type="text" id="quizOptD" placeholder="Option D">
+          <input type="text" id="quizCorrect" placeholder="Correct Option (A/B/C/D)">
+          <button class="btn-small" onclick="createQuizQuestion()">Add Question to Quiz</button>
+          <pre id="createQuizResult"></pre>
+        </div>
+
+        <!-- View Quizzes (Educator) -->
+        <div class="card">
+          <h2>View Quizzes</h2>
+          <input type="number" id="quizViewCourseId" placeholder="Course ID">
+          <button class="btn-small" onclick="viewQuizzes()">View</button>
+          <pre id="quizListEducator"></pre>
+        </div>
+
+        <div class="card">
+          <h2>Manage Student Progress</h2>
+          <input type="number" id="progressCourseId" placeholder="Course ID">
+          <button class="btn-small" onclick="trackProgress()">Check Progress</button>
+          <pre id="progressResult"></pre>
+        </div>
+
+        <div class="card">
+          <h2>View Assignments & Submissions</h2>
+          <input type="number" id="assignmentCourseId" placeholder="Course ID">
+          <button class="btn-small" onclick="viewAssignments()">View</button>
+          <pre id="assignmentList"></pre>
+        </div>
+
+        <!-- View Student Messages -->
+        <div class="card">
+          <h2>View Student Messages</h2>
+          <input type="number" id="messageCourseId" placeholder="Course ID">
+          <button class="btn-small" onclick="viewStudentMessages()">View</button>
+          <pre id="messageListEducator"></pre>
+        </div>
+
+        <div class="card">
+          <h2>Send Announcement</h2>
+          <textarea id="announcementText" placeholder="Write announcement..."></textarea>
+          <button class="btn-small" onclick="sendAnnouncement()">Send</button>
+          <pre id="announcementResult"></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Student Panel -->
+    <div id="student" class="section">
+      <!-- Student Login -->
+      <div id="studentLogin" class="card">
+        <h2>Student Login</h2>
+        <input type="text" id="studentLoginUser" placeholder="Username">
+        <input type="password" id="studentLoginPass" placeholder="Password">
+        <button class="btn-small" onclick="studentLogin()">Login</button>
+        <pre id="studentLoginResult"></pre>
+      </div>
+
+      <!-- Enrollment Form -->
+      <div id="studentEnroll" class="card" style="display:none;">
+        <h2>Enroll in Course</h2>
+        <input type="text" id="studentName" placeholder="Student Name">
+        <input type="number" id="enrollCourseId" placeholder="Course ID">
+        <button class="btn-small" onclick="enrollCourse()">Enroll</button>
+        <pre id="enrollResult"></pre>
+      </div>
+
+      <!-- Student Dashboard -->
+      <div id="studentDashboard" style="display:none;">
+        <div class="card">
+          <h2 id="courseTitleDisplay"></h2>
+          <p id="courseDescDisplay"></p>
+          <p><strong>Mentor:</strong> <span id="mentorName">Dr. John Smith</span></p>
+        </div>
+
+        <div class="card">
+          <h2>📂 Course Materials</h2>
+          <ul id="courseMaterials"></ul>
+        </div>
+
+        <!-- Announcements visible to student -->
+        <div class="card">
+          <h2>📢 Announcements</h2>
+          <ul id="studentAnnouncements"></ul>
+        </div>
+
+        <!-- Assignments for this course -->
+        <div class="card">
+          <h2>📝 Assignments</h2>
+          <div id="assignmentListStudent"></div>
+          <textarea id="assignmentAnswer" placeholder="Write your answer here..."></textarea>
+          <!-- File selection for assignment -->
+          <input type="file" id="assignmentFile">
+          <button class="btn-small" onclick="submitAssignment()">Submit Assignment</button>
+          <pre id="assignmentSubmitResult"></pre>
+        </div>
+
+        <!-- Quizzes for this course (Student Attempt) -->
+        <div class="card">
+          <h2>🧪 Quizzes</h2>
+          <div id="quizContainerStudent"></div>
+          <pre id="quizResult"></pre>
+        </div>
+
+        <div class="card">
+          <h2>💬 Interaction Session</h2>
+          <textarea id="studentMessage" placeholder="Ask your question..."></textarea>
+          <button class="btn-small" onclick="sendMessage()">Send</button>
+          <pre id="messageBoard"></pre>
+        </div>
+
+        <div class="card">
+          <h2>📊 Course Progress</h2>
+          <div style="background:#e5e7eb;border-radius:6px;overflow:hidden;">
+            <div style="background:#10b981;color:white;text-align:center;height:24px;width:0%;" id="progressBar">0%</div>
+          </div>
+          <button class="btn-small" onclick="updateProgress()">Update Progress</button>
+        </div>
+
+        <!-- Upcoming Events at the bottom (Option C) -->
+        <div class="card">
+          <h2>📅 Upcoming Events</h2>
+          <ul id="upcomingEvents"></ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // --- Courses Data ---
+    const courses = [
+      {id:14567,title:"Python",desc:"Learn Python basics, OOP, and data science applications.",img:"https://cdn-icons-png.flaticon.com/512/3098/3098090.png",contents:["Introduction to Python","Variables & Data Types","Functions","OOP in Python","Modules & Libraries","Data Science Basics"]},
+      {id:24312,title:"Java",desc:"Master OOP, inheritance, polymorphism, and Spring Boot.",img:"https://cdn-icons-png.flaticon.com/512/226/226777.png",contents:["Java Basics","Classes & Objects","Inheritance & Polymorphism","Collections Framework","Multithreading","Spring Boot Introduction"]},
+      {id:37893,title:"C Programming",desc:"Understand memory management, pointers, and structures.",img:"https://cdn-icons-png.flaticon.com/512/3665/3665923.png",contents:["Introduction to C","Data Types & Operators","Pointers","Functions & Recursion","Structures & Unions","File Handling"]},
+      {id:44567,title:"C++",desc:"Dive into OOP, STL, and competitive programming.",img:"https://cdn-icons-png.flaticon.com/512/6132/6132222.png",contents:["C++ Basics","Classes & Objects","Inheritance","Polymorphism","STL","Competitive Programming Techniques"]},
+      {id:59870,title:"HTML & Web Basics",desc:"Learn to build responsive web pages with HTML & CSS.",img:"https://cdn-icons-png.flaticon.com/512/732/732212.png",contents:["HTML Basics","Forms & Inputs","CSS Styling","Responsive Design","Intro to JavaScript","Building Web Pages"]},
+      {id:60987,title:"Data Structures",desc:"Master arrays, linked lists, stacks, queues, and trees.",img:"https://cdn-icons-png.flaticon.com/512/148/148947.png",contents:["Arrays & Strings","Linked Lists","Stacks & Queues","Trees","Graphs","Sorting & Searching"]},
+      {id:73292,title:"SQL",desc:"Learn database design, queries, joins, and transactions.",img:"https://cdn-icons-png.flaticon.com/512/4248/4248443.png",contents:["Intro to Databases","SQL Basics","Joins & Subqueries","Constraints & Keys","Transactions","Stored Procedures"]},
+      {id:85678,title:"JavaScript",desc:"Learn DOM manipulation, ES6, and interactive web apps.",img:"https://cdn-icons-png.flaticon.com/512/5968/5968292.png",contents:["JavaScript Basics","Functions & Objects","DOM Manipulation","ES6 Features","Events & Listeners","Building Interactive Web Apps"]}
+    ];
+
+    let enrollments = {};
+    // assignments[courseId] = { assigned: [ {title, description} ], submissions: [ {student, assignment, answer, file} ] }
+    let assignments = {};
+    let announcements = [];  // global announcements (for simplicity)
+    // studentMessages[courseId] = [ {student, message} ]
+    let studentMessages = {};
+    // quizzes[courseId] = [ { title, questions: [ {question, options:[A,B,C,D], correct:"A"} ] } ]
+    let quizzes = {};
+
+    // --- Auth state ---
+    let loggedStudent = null;  // currently logged-in student username
+
+    // Quiz state for student
+    let currentQuiz = null;
+    let currentQuizIndex = 0;
+    let currentQuizScore = 0;
+
+    // Load courses on dashboard
+    function loadCourses() {
+      let courseList = document.getElementById("courseList");
+      courseList.innerHTML = "";
+      courses.forEach(c => {
+        let card = document.createElement("div");
+        card.className = "course-card";
+        card.innerHTML = `
+          <img src="${c.img}" alt="${c.title}">
+          <h3>${c.title}</h3>
+          <p>${c.desc}</p>
+          <p><strong>Course ID:</strong> ${c.id}</p>
+          <button class="btn-small" onclick="toggleContents(${c.id})">View Contents</button>
+          <div class="course-contents" id="contents-${c.id}">
+            <ul>${c.contents.map(item => `<li>${item}</li>`).join("")}</ul>
+          </div>
+        `;
+        courseList.appendChild(card);
+      });
+    }
+
+    function toggleContents(id) {
+      let div = document.getElementById("contents-" + id);
+      div.style.display = (div.style.display === "block") ? "none" : "block";
+    }
+
+    function showTab(tab) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.getElementById(tab).classList.add("active");
+      document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+      document.querySelector(`nav button[onclick="showTab('${tab}')"]`).classList.add("active");
+    }
+
+    // --- Educator Login (Custom Credentials) ---
+    function educatorLogin() {
+      let user = document.getElementById("educatorUser").value.trim();
+      let pass = document.getElementById("educatorPass").value.trim();
+      const loginResult = document.getElementById("loginResult");
+
+      const educatorAccounts = {
+        "teacher": "teacher123",
+        "john": "john123",
+        "adarsh": "adarsh123"
+      };
+
+      if (educatorAccounts[user] === pass) {
+        document.getElementById("educatorLogin").style.display = "none";
+        document.getElementById("educatorDashboard").style.display = "block";
+      } else {
+        loginResult.textContent = "❌ Incorrect login!";
+      }
+    }
+
+    // --- Student Login (Custom Credentials + link to enrollment) ---
+    function studentLogin() {
+      let user = document.getElementById("studentLoginUser").value.trim();
+      let pass = document.getElementById("studentLoginPass").value.trim();
+      const result = document.getElementById("studentLoginResult");
+
+      const studentAccounts = {
+        "adarsh": "adarsh123",
+        "rakesh": "rakesh123",
+        "vivek": "vivek123"
+      };
+
+      if (studentAccounts[user] === pass) {
+        loggedStudent = user; // store logged-in username
+        result.textContent = "✅ Login successful!";
+        document.getElementById("studentLogin").style.display = "none";
+        document.getElementById("studentEnroll").style.display = "block";
+
+        // pre-fill enrollment name with logged-in username
+        const nameInput = document.getElementById("studentName");
+        nameInput.value = loggedStudent;
+      } else {
+        result.textContent = "❌ Invalid Student Login!";
+      }
+    }
+
+    // Educator Features
+    function createCourse() {
+      const title = document.getElementById("courseTitle").value;
+      const content = document.getElementById("courseContent").value;
+      if (!title || !content) {
+        document.getElementById("createCourseResult").textContent = "❌ Enter title and content.";
+        return;
+      }
+      courses.push({id:courses.length+1,title,desc:content,img:"",contents:content.split(",")});
+      loadCourses();
+      document.getElementById("createCourseResult").textContent=`✅ Course '${title}' created.`;
+    }
+
+    // create assignment for a course
+    function createAssignment() {
+      const cid = document.getElementById("assignCourseId").value.trim();
+      const title = document.getElementById("assignTitle").value.trim();
+      const desc = document.getElementById("assignDesc").value.trim();
+      const out = document.getElementById("createAssignmentResult");
+
+      const course = courses.find(c => c.id == cid);
+      if (!course) {
+        out.textContent = "❌ Invalid Course ID!";
+        return;
+      }
+      if (!title || !desc) {
+        out.textContent = "❌ Please enter title and description.";
+        return;
+      }
+
+      if (!assignments[cid]) {
+        assignments[cid] = { assigned: [], submissions: [] };
+      }
+      assignments[cid].assigned.push({ title, description: desc });
+      out.textContent = `✅ Assignment '${title}' created for Course ID ${cid}.`;
+
+      // if a student is currently viewing this course, update their view
+      if (currentCourse && currentCourse.id == cid) {
+        renderStudentAssignments();
+        updateUpcomingEvents();
+      }
+    }
+
+    // create quiz question for a course (one question at a time)
+    function createQuizQuestion() {
+      const cid = document.getElementById("quizCourseId").value.trim();
+      const title = document.getElementById("quizTitle").value.trim();
+      const question = document.getElementById("quizQuestion").value.trim();
+      const optA = document.getElementById("quizOptA").value.trim();
+      const optB = document.getElementById("quizOptB").value.trim();
+      const optC = document.getElementById("quizOptC").value.trim();
+      const optD = document.getElementById("quizOptD").value.trim();
+      const correctRaw = document.getElementById("quizCorrect").value.trim();
+      const out = document.getElementById("createQuizResult");
+
+      const course = courses.find(c => c.id == cid);
+      if (!course) {
+        out.textContent = "❌ Invalid Course ID!";
+        return;
+      }
+      if (!title || !question || !optA || !optB || !optC || !optD || !correctRaw) {
+        out.textContent = "❌ Please fill all fields.";
+        return;
+      }
+
+      const correct = correctRaw.toUpperCase();
+      if (!["A","B","C","D"].includes(correct)) {
+        out.textContent = "❌ Correct option must be A, B, C, or D.";
+        return;
+      }
+
+      if (!quizzes[cid]) {
+        quizzes[cid] = [];
+      }
+
+      let quiz = quizzes[cid].find(q => q.title === title);
+      if (!quiz) {
+        quiz = { title, questions: [] };
+        quizzes[cid].push(quiz);
+      }
+
+      quiz.questions.push({
+        question,
+        options: [optA, optB, optC, optD],
+        correct
+      });
+
+      out.textContent = `✅ Question added to quiz '${title}' for Course ID ${cid}. Total questions: ${quiz.questions.length}`;
+
+      // clear question fields (but keep title & course ID)
+      document.getElementById("quizQuestion").value = "";
+      document.getElementById("quizOptA").value = "";
+      document.getElementById("quizOptB").value = "";
+      document.getElementById("quizOptC").value = "";
+      document.getElementById("quizOptD").value = "";
+      document.getElementById("quizCorrect").value = "";
+
+      // if a student is currently viewing this course, update their quiz view
+      if (currentCourse && currentCourse.id == cid) {
+        renderStudentQuizzes();
+        updateUpcomingEvents();
+      }
+    }
+
+    // View quizzes in educator panel
+    function viewQuizzes() {
+      const cid = document.getElementById("quizViewCourseId").value.trim();
+      const out = document.getElementById("quizListEducator");
+      if (!cid) {
+        out.textContent = "❌ Please enter Course ID.";
+        return;
+      }
+      if (!quizzes[cid] || quizzes[cid].length === 0) {
+        out.textContent = "No quizzes available for this course yet.";
+        return;
+      }
+      out.textContent = JSON.stringify(quizzes[cid], null, 2);
+    }
+
+    function trackProgress() {
+      let id = document.getElementById("progressCourseId").value;
+      document.getElementById("progressResult").textContent =
+        enrollments[id] ? JSON.stringify(enrollments[id],null,2) : "No students enrolled yet.";
+    }
+
+    function viewAssignments() {
+      let id = document.getElementById("assignmentCourseId").value;
+      document.getElementById("assignmentList").textContent =
+        assignments[id] ? JSON.stringify(assignments[id],null,2) : "No assignments submitted yet.";
+    }
+
+    function viewStudentMessages() {
+      const id = document.getElementById("messageCourseId").value.trim();
+      const area = document.getElementById("messageListEducator");
+      area.textContent = studentMessages[id] ? JSON.stringify(studentMessages[id], null, 2)
+                                             : "No messages for this course yet.";
+    }
+
+    function sendAnnouncement() {
+      let text = document.getElementById("announcementText").value.trim();
+      if (!text) {
+        document.getElementById("announcementResult").textContent="❌ Please enter announcement text.";
+        return;
+      }
+      announcements.push(text);
+      document.getElementById("announcementResult").textContent="📢 Announcement sent!";
+      document.getElementById("announcementText").value = "";
+      renderAnnouncements();
+      updateUpcomingEvents();
+    }
+
+    // --- Student Features ---
+    let currentCourse = null;
+    let progress = 0;
+    let messages = [];
+
+    function enrollCourse() {
+      let name = document.getElementById("studentName").value.trim();
+      let cid = document.getElementById("enrollCourseId").value;
+      let course = courses.find(c => c.id == cid);
+
+      // enforce: enrollment username must match login username
+      if (!loggedStudent) {
+        document.getElementById("enrollResult").textContent =
+          "❌ Please login first before enrolling.";
+        return;
+      }
+      if (name !== loggedStudent) {
+        document.getElementById("enrollResult").textContent =
+          "❌ Enrollment failed! Login username and enrollment name must be the same.";
+        return;
+      }
+
+      if(course){
+        currentCourse = course;
+        if(!enrollments[cid]) enrollments[cid]=[];
+        enrollments[cid].push({student:name,progress:"0%"});
+        document.getElementById("enrollResult").textContent=`✅ ${name} enrolled in ${course.title}`;
+        document.getElementById("studentEnroll").style.display="none";
+        document.getElementById("studentDashboard").style.display="block";
+        document.getElementById("courseTitleDisplay").textContent = course.title;
+        document.getElementById("courseDescDisplay").textContent = course.desc;
+        document.getElementById("courseMaterials").innerHTML = course.contents.map(c => `<li>${c}</li>`).join("");
+
+        // show current announcements, assignments & quizzes for this course
+        renderAnnouncements();
+        renderStudentAssignments();
+        renderStudentQuizzes();
+        updateUpcomingEvents();
+      } else {
+        document.getElementById("enrollResult").textContent="❌ Invalid Course ID!";
+      }
+    }
+
+    // show announcements on student side
+    function renderAnnouncements() {
+      const list = document.getElementById("studentAnnouncements");
+      if (!list) return;
+      if (announcements.length === 0) {
+        list.innerHTML = "<li>No announcements yet.</li>";
+      } else {
+        list.innerHTML = announcements.map(a => `<li>${a}</li>`).join("");
+      }
+    }
+
+    // render assignments for current course on student side
+    function renderStudentAssignments() {
+      const container = document.getElementById("assignmentListStudent");
+      if (!container) return;
+      if (!currentCourse || !assignments[currentCourse.id] || assignments[currentCourse.id].assigned.length === 0) {
+        container.innerHTML = "<p>No assignments for this course yet.</p>";
+        return;
+      }
+      const data = assignments[currentCourse.id].assigned;
+      let options = data.map((a, idx) => `<option value="${idx}">${a.title}</option>`).join("");
+      container.innerHTML = `
+        <label for="assignmentSelect">Select Assignment:</label>
+        <select id="assignmentSelect">${options}</select>
+        <div style="margin-top:8px;font-size:14px;" id="assignmentDescription"></div>
+      `;
+      // show first assignment description by default
+      updateAssignmentDescription();
+    }
+
+    function updateAssignmentDescription() {
+      const descDiv = document.getElementById("assignmentDescription");
+      const select = document.getElementById("assignmentSelect");
+      if (!descDiv || !select || !currentCourse || !assignments[currentCourse.id]) return;
+      const idx = select.value;
+      const a = assignments[currentCourse.id].assigned[idx];
+      descDiv.textContent = a ? a.description : "";
+    }
+
+    // when user changes selected assignment or quiz
+    document.addEventListener("change", function(e) {
+      if (e.target && e.target.id === "assignmentSelect") {
+        updateAssignmentDescription();
+      }
+      if (e.target && e.target.id === "quizSelect") {
+        // selection changes; quiz starts when Start Quiz button is clicked
+      }
+    });
+
+    // assignment submission with text + optional file
+    function submitAssignment() {
+      const result = document.getElementById("assignmentSubmitResult");
+
+      if (!currentCourse) {
+        result.textContent = "❌ You must enroll in a course first.";
+        return;
+      }
+
+      const cid = currentCourse.id;
+      if (!assignments[cid] || assignments[cid].assigned.length === 0) {
+        result.textContent = "❌ No assignments available for this course.";
+        return;
+      }
+
+      const select = document.getElementById("assignmentSelect");
+      if (!select) {
+        result.textContent = "❌ No assignment selected.";
+        return;
+      }
+
+      const idx = select.value;
+      const answer = document.getElementById("assignmentAnswer").value.trim();
+      const fileInput = document.getElementById("assignmentFile");
+      const file = fileInput.files.length > 0 ? fileInput.files[0].name : "No file attached";
+
+      if (!answer && file === "No file attached") {
+        result.textContent = "❌ Please write an answer or upload a file.";
+        return;
+      }
+
+      if (!assignments[cid].submissions)
+        assignments[cid].submissions = [];
+
+      assignments[cid].submissions.push({
+        student: loggedStudent,
+        assignment: assignments[cid].assigned[idx].title,
+        answer,
+        file
+      });
+
+      document.getElementById("assignmentAnswer").value = "";
+      fileInput.value = "";
+
+      result.textContent = "✅ Assignment submitted!";
+    }
+
+    // render quizzes for current course on student side
+    function renderStudentQuizzes() {
+      const container = document.getElementById("quizContainerStudent");
+      const result = document.getElementById("quizResult");
+      if (!container) return;
+      result.textContent = "";
+
+      if (!currentCourse || !quizzes[currentCourse.id] || quizzes[currentCourse.id].length === 0) {
+        container.innerHTML = "<p>No quizzes available for this course yet.</p>";
+        return;
+      }
+
+      const data = quizzes[currentCourse.id];
+      let options = data.map((q, idx) => `<option value="${idx}">${q.title}</option>`).join("");
+
+      container.innerHTML = `
+        <label for="quizSelect">Select Quiz:</label>
+        <select id="quizSelect">${options}</select>
+        <button class="btn-small" style="margin-top:8px;" onclick="startQuiz()">Start Quiz</button>
+        <div id="quizQuestionArea" style="margin-top:12px;"></div>
+      `;
+    }
+
+    // start selected quiz
+    function startQuiz() {
+      const result = document.getElementById("quizResult");
+      result.textContent = "";
+      if (!currentCourse || !quizzes[currentCourse.id] || quizzes[currentCourse.id].length === 0) {
+        result.textContent = "❌ No quizzes for this course.";
+        return;
+      }
+      const select = document.getElementById("quizSelect");
+      if (!select) {
+        result.textContent = "❌ Please select a quiz.";
+        return;
+      }
+      const idx = parseInt(select.value, 10);
+      currentQuiz = quizzes[currentCourse.id][idx];
+      if (!currentQuiz || !currentQuiz.questions || currentQuiz.questions.length === 0) {
+        result.textContent = "❌ Selected quiz has no questions.";
+        return;
+      }
+      currentQuizIndex = 0;
+      currentQuizScore = 0;
+      showQuizQuestion();
+    }
+
+    // display current question
+    function showQuizQuestion() {
+      const area = document.getElementById("quizQuestionArea");
+      const result = document.getElementById("quizResult");
+      result.textContent = "";
+
+      if (!currentQuiz) {
+        area.innerHTML = "<p>No active quiz.</p>";
+        return;
+      }
+      if (currentQuizIndex >= currentQuiz.questions.length) {
+        area.innerHTML = "";
+        result.textContent = `✅ Quiz completed! Your score: ${currentQuizScore} / ${currentQuiz.questions.length}`;
+        currentQuiz = null;
+        return;
+      }
+
+      const q = currentQuiz.questions[currentQuizIndex];
+      const isLast = currentQuizIndex === currentQuiz.questions.length - 1;
+      const btnLabel = isLast ? "Submit Quiz" : "Next Question";
+
+      area.innerHTML = `
+        <p><strong>Question ${currentQuizIndex + 1} of ${currentQuiz.questions.length}:</strong></p>
+        <p>${q.question}</p>
+        <div style="margin-top:8px;">
+          <label><input type="radio" name="quizOption" value="A"> A) ${q.options[0]}</label><br>
+          <label><input type="radio" name="quizOption" value="B"> B) ${q.options[1]}</label><br>
+          <label><input type="radio" name="quizOption" value="C"> C) ${q.options[2]}</label><br>
+          <label><input type="radio" name="quizOption" value="D"> D) ${q.options[3]}</label>
+        </div>
+        <button class="btn-small" style="margin-top:10px;" onclick="submitQuizAnswer()">${btnLabel}</button>
+      `;
+    }
+
+    // handle answer submission
+    function submitQuizAnswer() {
+      const result = document.getElementById("quizResult");
+      if (!currentQuiz) {
+        result.textContent = "❌ No active quiz.";
+        return;
+      }
+      const options = document.getElementsByName("quizOption");
+      let selected = null;
+      for (let i = 0; i < options.length; i++) {
+        if (options[i].checked) {
+          selected = options[i].value;
+          break;
+        }
+      }
+      if (!selected) {
+        result.textContent = "❌ Please select an option.";
+        return;
+      }
+
+      const q = currentQuiz.questions[currentQuizIndex];
+      if (selected === q.correct) {
+        currentQuizScore++;
+      }
+
+      currentQuizIndex++;
+      showQuizQuestion();
+    }
+
+    function sendMessage() {
+      let msg = document.getElementById("studentMessage").value.trim();
+      if(!msg){
+        return;
+      }
+      messages.push("You: " + msg);
+      document.getElementById("messageBoard").textContent = messages.join("\n");
+      document.getElementById("studentMessage").value = "";
+
+      // also store for educator to see
+      if (currentCourse && loggedStudent) {
+        const cid = currentCourse.id;
+        if (!studentMessages[cid]) studentMessages[cid] = [];
+        studentMessages[cid].push({ student: loggedStudent, message: msg });
+      }
+    }
+
+    function updateProgress() {
+      if(progress < 100){
+        progress += 20;
+        document.getElementById("progressBar").style.width = progress + "%";
+        document.getElementById("progressBar").textContent = progress + "%";
+
+        // also update in enrollments so educator can see
+        if (currentCourse && loggedStudent && enrollments[currentCourse.id]) {
+          const arr = enrollments[currentCourse.id];
+          const rec = arr.find(e => e.student === loggedStudent);
+          if (rec) rec.progress = progress + "%";
+        }
+      }
+    }
+
+    // Upcoming Events: assignments, quizzes, announcements for current course
+    function updateUpcomingEvents() {
+      const list = document.getElementById("upcomingEvents");
+      if (!currentCourse || !list) return;
+
+      let events = [];
+
+      // announcements (global for simplicity)
+      announcements.forEach(a => {
+        events.push(`📢 Announcement: ${a}`);
+      });
+
+      // assignments for current course
+      if (assignments[currentCourse.id]) {
+        assignments[currentCourse.id].assigned.forEach(a => {
+          events.push(`📝 Assignment: ${a.title}`);
+        });
+      }
+
+      // quizzes for current course
+      if (quizzes[currentCourse.id]) {
+        quizzes[currentCourse.id].forEach(q => {
+          events.push(`🧪 Quiz: ${q.title}`);
+        });
+      }
+
+      if (events.length === 0) {
+        list.innerHTML = "<li>No upcoming events.</li>";
+        return;
+      }
+
+      list.innerHTML = events.map(e => `<li>${e}</li>`).join("");
+    }
+
+    // initial load
+    loadCourses();
+    renderAnnouncements();
+  </script>
+
+</body>
+</html>
